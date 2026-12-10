@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-052551-82BA-DasFiniteCyclicSubgroupGeneratingGraphSpectraAndEnergies",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Does every finite cyclic group $G$, including the group of order one, have a subgroup generating bipartite graph $B(G)$ satisfying all of the following properties? Write $N=|V(B(G))|$ and let $K_N$ be the complete graph on $N$ vertices.\n\n1. The adjacency spectrum is nonintegral. The Laplacian, signless Laplacian, and common-neighborhood spectra are integral.\n2. $E(B(G))<N$.\n3. Each energy is at most the corresponding complete-graph energy.\n   $$\n   \\begin{aligned}\n   E(B(G)) &\\le E(K_N), & LE(B(G)) &\\le LE(K_N),\\\\\n   LE^+(B(G)) &\\le LE^+(K_N), & E_{\\mathrm{CN}}(B(G)) &\\le E_{\\mathrm{CN}}(K_N).\n   \\end{aligned}\n   $$\n4. $E(B(G))\\le LE(B(G))$.",
+          "title": "Spectra and energies of subgroup generating bipartite graphs of finite cyclic groups",
+          "value": "The question asks how far the spectral integrality and energy comparisons for the four order families extend across finite cyclic groups."
+        },
+        "zh": {
+          "statement": "对于每个有限循环群 $G$，包括一阶群，其子群生成二部图 $B(G)$ 是否同时满足以下性质？记 $N=|V(B(G))|$，令 $K_N$ 为 $N$ 个顶点的完全图。\n\n1. 邻接谱含有非整数特征值。拉普拉斯谱、无符号拉普拉斯谱和共同邻域谱的特征值均为整数。\n2. $E(B(G))<N$。\n3. 四种能量各自至多为完全图的相应能量。\n   $$\n   \\begin{aligned}\n   E(B(G)) &\\le E(K_N), & LE(B(G)) &\\le LE(K_N),\\\\\n   LE^+(B(G)) &\\le LE^+(K_N), & E_{\\mathrm{CN}}(B(G)) &\\le E_{\\mathrm{CN}}(K_N).\n   \\end{aligned}\n   $$\n4. $E(B(G))\\le LE(B(G))$。",
+          "title": "有限循环群的子群生成二部图的谱与能量",
+          "value": "这一问题考察论文对四类群阶所得的谱整性与能量比较能否推广至所有有限循环群。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Shrabani Das",
+          "Ahmad Erfanian",
+          "Rajat Kanti Nath"
+        ],
+        "locator": "Closing paragraph of Section 5, items (a)–(c) and “It may be interesting to conclude the same for any cyclic group.” Printed and PDF p. 18.",
+        "path": "README.md",
+        "prior_credit": "Das, Erfanian and Nath establish the listed properties for cyclic groups of orders p^n, pq, p^2q and p^2q^2, with p and q distinct primes and n ≥ 1. The fixed TrureTuring declaration CyclicExtensionRefutation.result refutes the full universal extension by the integral adjacency spectrum of the graph of the group of order one.",
+        "revision": "8bb10caaf8d5c9b5a9376a7471962750a8b38c3f",
+        "sha256": "6052ebfc1263da2a7b8f7cb379f54ea9c8698b8c62c6a3bcc0ee3f5d673cd5c9"
+      },
+      "state": "preparing",
+      "target_digest": "3c62000c5d00ce97b4157eaeaa9abc160c10ef50b4e34f51e821e4c92427cef7"
+    }
+  }
 }
