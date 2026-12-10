@@ -1,0 +1,173 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Does every finite cyclic group $G$, including the group of order one, have a subgroup generating bipartite graph $B(G)$ satisfying all of the following properties? Write $N=|V(B(G))|$ and let $K_N$ be the complete graph on $N$ vertices.",
+      "id": "finite-cyclic-universal",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (G : Type) [Group G] [Fintype G] [IsCyclic G], cyclicSGBExtensionBundle (cyclicSGBExtensionGraph G)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\mathcal L(G)$ for the set of all subgroups of $G$. The vertex set of $B(G)$ is the disjoint union $(G\\times G)\\sqcup\\mathcal L(G)$. The pair $(a,b)$ is adjacent to $H$ exactly when $H=\\langle a,b\\rangle$. All ordered pairs, including pairs with $a=b$, and all subgroup vertices, including the trivial subgroup, are present. Every edge joins the two parts.",
+      "id": "sgb-graph",
+      "lean_fragment": "abbrev CyclicSGBExtensionVertex (G : Type) [Group G] := (G × G) ⊕ Subgroup G\n\ndef cyclicSGBExtensionGraph (G : Type) [Group G] : SimpleGraph (CyclicSGBExtensionVertex G) where\n  Adj x y := match x, y with\n    | .inl p, .inr H => Subgroup.closure ({p.1, p.2} : Set G) = H\n    | .inr H, .inl p => Subgroup.closure ({p.1, p.2} : Set G) = H\n    | _, _ => False\n  symm := ⟨by intro x y; cases x <;> cases y <;> exact id⟩\n  loopless := ⟨by intro x; cases x <;> exact id⟩\n\nnoncomputable local instance cyclicSGBExtensionSubgroupFintype (G : Type) [Group G] [Fintype G] :\n    Fintype (Subgroup G) := by\n  classical\n  exact Fintype.ofInjective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a graph $X$ with at least one vertex, let $A$ be its adjacency matrix and $D$ its diagonal degree matrix. Set $L=D-A$ and $Q=D+A$.",
+      "id": "adjacency-and-laplacian-matrices",
+      "lean_fragment": "noncomputable def cyclicSGBExtensionMatrix {V : Type} [Fintype V] (g : SimpleGraph V)\n    (kind : CyclicSGBExtensionMatrixKind) : Matrix V V ℝ := by\n  classical\n  exact match kind with\n    | .adjacency => g.adjMatrix ℝ\n    | .laplacian => g.lapMatrix ℝ\n    | .signless => g.degMatrix ℝ + g.adjMatrix ℝ\n    | .commonNeighbour => cyclicSGBExtensionCommonNeighbourMatrix g",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The common-neighborhood matrix $\\mathrm{CN}$ has zero diagonal, and its entry for two distinct vertices is their number of common neighbors.",
+      "id": "common-neighborhood-matrix",
+      "lean_fragment": "noncomputable def cyclicSGBExtensionCommonNeighbourMatrix {V : Type} [Fintype V] (g : SimpleGraph V) :\n    Matrix V V ℝ := by\n  classical\n  exact fun i j => if i = j then 0 else\n    ((Finset.univ.filter (fun k => k ≠ i ∧ k ≠ j ∧ g.Adj i k ∧ g.Adj j k)).card : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a real symmetric matrix $M$, write $\\operatorname{Spec}(M)$ for its eigenvalue multiset with algebraic multiplicities. An integral spectrum consists of integers.",
+      "id": "spectra-and-integrality",
+      "lean_fragment": "theorem cyclicSGBExtensionMatrixIsHermitian {V : Type} [Fintype V]\n    (g : SimpleGraph V) (kind : CyclicSGBExtensionMatrixKind) : (cyclicSGBExtensionMatrix g kind).IsHermitian := by\n  classical\n  cases kind with\n  | adjacency => exact g.isHermitian_adjMatrix ℝ\n  | laplacian => exact g.isHermitian_lapMatrix ℝ\n  | signless => exact (g.isHermitian_degMatrix ℝ).add (g.isHermitian_adjMatrix ℝ)\n  | commonNeighbour =>\n    apply Matrix.IsHermitian.ext\n    intro i j\n    simp [cyclicSGBExtensionMatrix, cyclicSGBExtensionCommonNeighbourMatrix, eq_comm, and_comm, and_left_comm]\n\nnoncomputable def cyclicSGBExtensionSpectrum {V : Type} [Fintype V] (g : SimpleGraph V)\n    (kind : CyclicSGBExtensionMatrixKind) : Multiset ℝ := by\n  classical\n  exact Finset.univ.val.map (RCLike.ofReal ∘ (cyclicSGBExtensionMatrixIsHermitian g kind).eigenvalues)\n\ndef CyclicSGBExtensionIntegralSpectrum (s : Multiset ℝ) : Prop := ∀ x ∈ s, ∃ z : ℤ, x = (z : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\begin{aligned}\nE(X) &= \\sum_{\\lambda\\in\\operatorname{Spec}(A)}|\\lambda|, &\nE_{\\mathrm{CN}}(X) &= \\sum_{\\lambda\\in\\operatorname{Spec}(\\mathrm{CN})}|\\lambda|,\\\\",
+      "id": "uncentered-energies",
+      "lean_fragment": "noncomputable def cyclicSGBExtensionEnergy {V : Type} [Fintype V] (g : SimpleGraph V)\n    (kind : CyclicSGBExtensionMatrixKind) : ℝ :=\n  let center := match kind with\n    | .laplacian | .signless => cyclicSGBExtensionAverageDegree g\n    | _ => 0\n  ((cyclicSGBExtensionSpectrum g kind).map (fun x => |x - center|)).sum",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $d=2|E(X)|/|V(X)|$ for the mean degree of the whole graph. The four energies are\n\n$$\n\\begin{aligned}\nE(X) &= \\sum_{\\lambda\\in\\operatorname{Spec}(A)}|\\lambda|, &\nE_{\\mathrm{CN}}(X) &= \\sum_{\\lambda\\in\\operatorname{Spec}(\\mathrm{CN})}|\\lambda|,\\\\\nLE(X) &= \\sum_{\\lambda\\in\\operatorname{Spec}(L)}|\\lambda-d|, &\nLE^+(X) &= \\sum_{\\lambda\\in\\operatorname{Spec}(Q)}|\\lambda-d|.\n\\end{aligned}",
+      "id": "mean-degree-and-centered-energies",
+      "lean_fragment": "noncomputable def cyclicSGBExtensionAverageDegree {V : Type} [Fintype V] (g : SimpleGraph V) : ℝ := by\n  classical\n  exact 2 * (g.edgeFinset.card : ℝ) / (Fintype.card V : ℝ)\n\nnoncomputable def cyclicSGBExtensionEnergy {V : Type} [Fintype V] (g : SimpleGraph V)\n    (kind : CyclicSGBExtensionMatrixKind) : ℝ :=\n  let center := match kind with\n    | .laplacian | .signless => cyclicSGBExtensionAverageDegree g\n    | _ => 0\n  ((cyclicSGBExtensionSpectrum g kind).map (fun x => |x - center|)).sum",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. The adjacency spectrum is nonintegral. The Laplacian, signless Laplacian, and common-neighborhood spectra are integral.",
+      "id": "adjacency-nonintegral",
+      "lean_fragment": "¬ CyclicSGBExtensionIntegralSpectrum (cyclicSGBExtensionSpectrum g .adjacency) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. The adjacency spectrum is nonintegral. The Laplacian, signless Laplacian, and common-neighborhood spectra are integral.",
+      "id": "laplacian-integral",
+      "lean_fragment": "CyclicSGBExtensionIntegralSpectrum (cyclicSGBExtensionSpectrum g .laplacian) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. The adjacency spectrum is nonintegral. The Laplacian, signless Laplacian, and common-neighborhood spectra are integral.",
+      "id": "signless-integral",
+      "lean_fragment": "CyclicSGBExtensionIntegralSpectrum (cyclicSGBExtensionSpectrum g .signless) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. The adjacency spectrum is nonintegral. The Laplacian, signless Laplacian, and common-neighborhood spectra are integral.",
+      "id": "cn-integral",
+      "lean_fragment": "CyclicSGBExtensionIntegralSpectrum (cyclicSGBExtensionSpectrum g .commonNeighbour) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. $E(B(G))<N$.\n3. Each energy is at most the corresponding complete-graph energy.",
+      "id": "strict-hypoenergeticity",
+      "lean_fragment": "cyclicSGBExtensionEnergy g .adjacency < (Fintype.card V : ℝ) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "E(B(G)) &\\le E(K_N), & LE(B(G)) &\\le LE(K_N),\\\\",
+      "id": "adjacency-benchmark",
+      "lean_fragment": "cyclicSGBExtensionEnergy g .adjacency ≤ cyclicSGBExtensionEnergy (⊤ : SimpleGraph V) .adjacency ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "E(B(G)) &\\le E(K_N), & LE(B(G)) &\\le LE(K_N),\\\\",
+      "id": "laplacian-benchmark",
+      "lean_fragment": "cyclicSGBExtensionEnergy g .laplacian ≤ cyclicSGBExtensionEnergy (⊤ : SimpleGraph V) .laplacian ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "LE^+(B(G)) &\\le LE^+(K_N), & E_{\\mathrm{CN}}(B(G)) &\\le E_{\\mathrm{CN}}(K_N).",
+      "id": "signless-benchmark",
+      "lean_fragment": "cyclicSGBExtensionEnergy g .signless ≤ cyclicSGBExtensionEnergy (⊤ : SimpleGraph V) .signless ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "E_{\\mathrm{CN}}(B(G)) &\\le E_{\\mathrm{CN}}(K_N).",
+      "id": "cn-benchmark",
+      "lean_fragment": "cyclicSGBExtensionEnergy g .commonNeighbour ≤ cyclicSGBExtensionEnergy (⊤ : SimpleGraph V) .commonNeighbour ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "LE^+(B(G)) &\\le LE^+(K_N), & E_{\\mathrm{CN}}(B(G)) &\\le E_{\\mathrm{CN}}(K_N).\n   \\end{aligned}\n   $$\n4. $E(B(G))\\le LE(B(G))$.",
+      "id": "adjacency-versus-laplacian-energy",
+      "lean_fragment": "cyclicSGBExtensionEnergy g .adjacency ≤ cyclicSGBExtensionEnergy g .laplacian",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-8bb10caaf8d5c9b5a9376a7471962750a8b38c3f",
+  "reading": {
+    "en": {
+      "contribution": "The target represents the full extension as a universal conjunction of ten conditions and defines the graph, spectra and energy benchmarks directly.",
+      "credit": "Shrabani Das, Ahmad Erfanian and Rajat Kanti Nath pose the extension in arXiv:2602.07587v1, Section 5. TrureTuring’s fixed CyclicExtensionRefutation.result supplies the downstream formal refutation.",
+      "motivation": "Section 5 asks whether the spectral and energy properties established for four order families extend to the subgroup generating bipartite graph of every finite cyclic group.",
+      "statement": "Does every finite cyclic group $G$, including the group of order one, have a subgroup generating bipartite graph $B(G)$ satisfying all of the following properties? Write $N=|V(B(G))|$ and let $K_N$ be the complete graph on $N$ vertices.\n\n1. The adjacency spectrum is nonintegral. The Laplacian, signless Laplacian, and common-neighborhood spectra are integral.\n2. $E(B(G))<N$.\n3. Each energy is at most the corresponding complete-graph energy.\n   $$\n   \\begin{aligned}\n   E(B(G)) &\\le E(K_N), & LE(B(G)) &\\le LE(K_N),\\\\\n   LE^+(B(G)) &\\le LE^+(K_N), & E_{\\mathrm{CN}}(B(G)) &\\le E_{\\mathrm{CN}}(K_N).\n   \\end{aligned}\n   $$\n4. $E(B(G))\\le LE(B(G))$.",
+      "title": "Spectra and energies of subgroup generating bipartite graphs of finite cyclic groups"
+    },
+    "zh": {
+      "contribution": "目标直接定义子群生成二部图、四种谱与能量，并用十项合取表达对所有有限循环群的推广。",
+      "credit": "Shrabani Das、Ahmad Erfanian 和 Rajat Kanti Nath 在 arXiv:2602.07587v1 第 5 节提出推广问题。TrureTuring 的固定声明 CyclicExtensionRefutation.result 给出形式化否证。",
+      "motivation": "论文第 5 节追问四类群阶的谱整性和能量比较是否推广到每个有限循环群的子群生成二部图。",
+      "statement": "对于每个有限循环群 $G$，包括一阶群，其子群生成二部图 $B(G)$ 是否同时满足以下性质？记 $N=|V(B(G))|$，令 $K_N$ 为 $N$ 个顶点的完全图。\n\n1. 邻接谱含有非整数特征值。拉普拉斯谱、无符号拉普拉斯谱和共同邻域谱的特征值均为整数。\n2. $E(B(G))<N$。\n3. 四种能量各自至多为完全图的相应能量。\n   $$\n   \\begin{aligned}\n   E(B(G)) &\\le E(K_N), & LE(B(G)) &\\le LE(K_N),\\\\\n   LE^+(B(G)) &\\le LE^+(K_N), & E_{\\mathrm{CN}}(B(G)) &\\le E_{\\mathrm{CN}}(K_N).\n   \\end{aligned}\n   $$\n4. $E(B(G))\\le LE(B(G))$。",
+      "title": "有限循环群的子群生成二部图的谱与能量"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-052551-82BA-DasFiniteCyclicSubgroupGeneratingGraphSpectraAndEnergies",
+  "review_scope": {
+    "boundary_cases": "The trivial group, identity pair and trivial subgroup are included. The relevant graphs have at least two vertices. The five weak energy comparisons allow equality.",
+    "correspondence": {
+      "conclusion": "The ten conjuncts give four spectral integrality conditions with adjacency negated, one strict hypoenergetic bound, four weak complete-graph upper bounds and the weak E–LE inequality.",
+      "correspondence": "The quantifier passes the canonical SGB graph to the bundle. Each benchmark uses the same energy kind applied to the top graph on that graph’s finite vertex carrier.",
+      "definitions": "Sections 1 and 2 give the pair-and-subgroup graph. Section 5 gives the four real symmetric matrices, the spectra with multiplicity and the whole-graph energy centers.",
+      "hypotheses": "The graph is constructed on an arbitrary finite cyclic group. The prime and exponent restrictions govern the previously treated order families.",
+      "reviewer": "site-review-00iU8zcSRWZiLAu-WCwRwajllwV9aILdC7ODvM3s6sM",
+      "scope": "The final paragraph asks for the unrestricted finite-cyclic extension. The separately cited CN-hyperenergetic existence question on p. 8 has a finite-simple-graph domain and existential conclusion.",
+      "source_statement": "The closing sentence of Section 5, p. 18, asks to extend all of items (a)–(c). The group domain is finite under the Section 1 definition of the SGB graph."
+    },
+    "dependencies": "The frozen definitions use Mathlib simple graphs, subgroup closure, finite cardinalities and Hermitian eigenvalues. The proposed separate disproof cites the fixed TrureTuring result.",
+    "domains": "Group, Fintype and IsCyclic classify the input. Matrices and energies are real. Spectrum integrality uses integer witnesses.",
+    "nonvacuity": "The order-one cyclic group and groups from the four order families give actual inputs. Each graph and all ten conjuncts are defined on those inputs.",
+    "preparer": "site-publication-8bb10caaf8d5c9b5a9376a7471962750a8b38c3f",
+    "reviewer": "site-review-00iU8zcSRWZiLAu-WCwRwajllwV9aILdC7ODvM3s6sM",
+    "source_sha256": "6052ebfc1263da2a7b8f7cb379f54ea9c8698b8c62c6a3bcc0ee3f5d673cd5c9",
+    "target_digest": "3c62000c5d00ce97b4157eaeaa9abc160c10ef50b4e34f51e821e4c92427cef7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Shrabani Das",
+      "Ahmad Erfanian",
+      "Rajat Kanti Nath"
+    ],
+    "locator": "Closing paragraph of Section 5, items (a)–(c) and “It may be interesting to conclude the same for any cyclic group.” Printed and PDF p. 18.",
+    "path": "README.md",
+    "prior_credit": "Das, Erfanian and Nath establish the listed properties for cyclic groups of orders p^n, pq, p^2q and p^2q^2, with p and q distinct primes and n ≥ 1. The fixed TrureTuring declaration CyclicExtensionRefutation.result refutes the full universal extension by the integral adjacency spectrum of the graph of the group of order one.",
+    "revision": "8bb10caaf8d5c9b5a9376a7471962750a8b38c3f",
+    "sha256": "6052ebfc1263da2a7b8f7cb379f54ea9c8698b8c62c6a3bcc0ee3f5d673cd5c9"
+  },
+  "source_digest": "6052ebfc1263da2a7b8f7cb379f54ea9c8698b8c62c6a3bcc0ee3f5d673cd5c9",
+  "sources": {
+    "README.md": {
+      "sha256": "6052ebfc1263da2a7b8f7cb379f54ea9c8698b8c62c6a3bcc0ee3f5d673cd5c9"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix Finset Polynomial\n\nabbrev CyclicSGBExtensionVertex (G : Type) [Group G] := (G × G) ⊕ Subgroup G\n\ndef cyclicSGBExtensionGraph (G : Type) [Group G] : SimpleGraph (CyclicSGBExtensionVertex G) where\n  Adj x y := match x, y with\n    | .inl p, .inr H => Subgroup.closure ({p.1, p.2} : Set G) = H\n    | .inr H, .inl p => Subgroup.closure ({p.1, p.2} : Set G) = H\n    | _, _ => False\n  symm := ⟨by intro x y; cases x <;> cases y <;> exact id⟩\n  loopless := ⟨by intro x; cases x <;> exact id⟩\n\nnoncomputable local instance cyclicSGBExtensionSubgroupFintype (G : Type) [Group G] [Fintype G] :\n    Fintype (Subgroup G) := by\n  classical\n  exact Fintype.ofInjective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective\n\ninductive CyclicSGBExtensionMatrixKind\n  | adjacency | laplacian | signless | commonNeighbour\n\nnoncomputable def cyclicSGBExtensionCommonNeighbourMatrix {V : Type} [Fintype V] (g : SimpleGraph V) :\n    Matrix V V ℝ := by\n  classical\n  exact fun i j => if i = j then 0 else\n    ((Finset.univ.filter (fun k => k ≠ i ∧ k ≠ j ∧ g.Adj i k ∧ g.Adj j k)).card : ℝ)\n\nnoncomputable def cyclicSGBExtensionMatrix {V : Type} [Fintype V] (g : SimpleGraph V)\n    (kind : CyclicSGBExtensionMatrixKind) : Matrix V V ℝ := by\n  classical\n  exact match kind with\n    | .adjacency => g.adjMatrix ℝ\n    | .laplacian => g.lapMatrix ℝ\n    | .signless => g.degMatrix ℝ + g.adjMatrix ℝ\n    | .commonNeighbour => cyclicSGBExtensionCommonNeighbourMatrix g\n\ntheorem cyclicSGBExtensionMatrixIsHermitian {V : Type} [Fintype V]\n    (g : SimpleGraph V) (kind : CyclicSGBExtensionMatrixKind) : (cyclicSGBExtensionMatrix g kind).IsHermitian := by\n  classical\n  cases kind with\n  | adjacency => exact g.isHermitian_adjMatrix ℝ\n  | laplacian => exact g.isHermitian_lapMatrix ℝ\n  | signless => exact (g.isHermitian_degMatrix ℝ).add (g.isHermitian_adjMatrix ℝ)\n  | commonNeighbour =>\n    apply Matrix.IsHermitian.ext\n    intro i j\n    simp [cyclicSGBExtensionMatrix, cyclicSGBExtensionCommonNeighbourMatrix, eq_comm, and_comm, and_left_comm]\n\nnoncomputable def cyclicSGBExtensionSpectrum {V : Type} [Fintype V] (g : SimpleGraph V)\n    (kind : CyclicSGBExtensionMatrixKind) : Multiset ℝ := by\n  classical\n  exact Finset.univ.val.map (RCLike.ofReal ∘ (cyclicSGBExtensionMatrixIsHermitian g kind).eigenvalues)\n\ndef CyclicSGBExtensionIntegralSpectrum (s : Multiset ℝ) : Prop := ∀ x ∈ s, ∃ z : ℤ, x = (z : ℝ)\n\nnoncomputable def cyclicSGBExtensionAverageDegree {V : Type} [Fintype V] (g : SimpleGraph V) : ℝ := by\n  classical\n  exact 2 * (g.edgeFinset.card : ℝ) / (Fintype.card V : ℝ)\n\nnoncomputable def cyclicSGBExtensionEnergy {V : Type} [Fintype V] (g : SimpleGraph V)\n    (kind : CyclicSGBExtensionMatrixKind) : ℝ :=\n  let center := match kind with\n    | .laplacian | .signless => cyclicSGBExtensionAverageDegree g\n    | _ => 0\n  ((cyclicSGBExtensionSpectrum g kind).map (fun x => |x - center|)).sum\n\ndef cyclicSGBExtensionBundle {V : Type} [Fintype V] (g : SimpleGraph V) : Prop :=\n  ¬ CyclicSGBExtensionIntegralSpectrum (cyclicSGBExtensionSpectrum g .adjacency) ∧\n  CyclicSGBExtensionIntegralSpectrum (cyclicSGBExtensionSpectrum g .laplacian) ∧\n  CyclicSGBExtensionIntegralSpectrum (cyclicSGBExtensionSpectrum g .signless) ∧\n  CyclicSGBExtensionIntegralSpectrum (cyclicSGBExtensionSpectrum g .commonNeighbour) ∧\n  cyclicSGBExtensionEnergy g .adjacency < (Fintype.card V : ℝ) ∧\n  cyclicSGBExtensionEnergy g .adjacency ≤ cyclicSGBExtensionEnergy (⊤ : SimpleGraph V) .adjacency ∧\n  cyclicSGBExtensionEnergy g .laplacian ≤ cyclicSGBExtensionEnergy (⊤ : SimpleGraph V) .laplacian ∧\n  cyclicSGBExtensionEnergy g .signless ≤ cyclicSGBExtensionEnergy (⊤ : SimpleGraph V) .signless ∧\n  cyclicSGBExtensionEnergy g .commonNeighbour ≤ cyclicSGBExtensionEnergy (⊤ : SimpleGraph V) .commonNeighbour ∧\n  cyclicSGBExtensionEnergy g .adjacency ≤ cyclicSGBExtensionEnergy g .laplacian\n\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [Group G] [Fintype G] [IsCyclic G], cyclicSGBExtensionBundle (cyclicSGBExtensionGraph G)\n",
+    "state": "preparing",
+    "target_digest": "3c62000c5d00ce97b4157eaeaa9abc160c10ef50b4e34f51e821e4c92427cef7"
+  },
+  "target_id": "proposition"
+}
