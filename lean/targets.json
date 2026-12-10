@@ -24,6 +24,30 @@
           "value": "这一问题考察论文对四类群阶所得的谱整性与能量比较能否推广至所有有限循环群。"
         }
       },
+      "review": {
+        "boundary_cases": "The trivial group, identity pair and trivial subgroup are included. The relevant graphs have at least two vertices. The five weak energy comparisons allow equality.",
+        "correspondence": {
+          "conclusion": "The ten conjuncts give four spectral integrality conditions with adjacency negated, one strict hypoenergetic bound, four weak complete-graph upper bounds and the weak E–LE inequality.",
+          "correspondence": "The quantifier passes the canonical SGB graph to the bundle. Each benchmark uses the same energy kind applied to the top graph on that graph’s finite vertex carrier.",
+          "definitions": "Sections 1 and 2 give the pair-and-subgroup graph. Section 5 gives the four real symmetric matrices, the spectra with multiplicity and the whole-graph energy centers.",
+          "hypotheses": "The graph is constructed on an arbitrary finite cyclic group. The prime and exponent restrictions govern the previously treated order families.",
+          "reviewer": "site-review-00iU8zcSRWZiLAu-WCwRwajllwV9aILdC7ODvM3s6sM",
+          "scope": "The final paragraph asks for the unrestricted finite-cyclic extension. The separately cited CN-hyperenergetic existence question on p. 8 has a finite-simple-graph domain and existential conclusion.",
+          "source_statement": "The closing sentence of Section 5, p. 18, asks to extend all of items (a)–(c). The group domain is finite under the Section 1 definition of the SGB graph."
+        },
+        "dependencies": "The frozen definitions use Mathlib simple graphs, subgroup closure, finite cardinalities and Hermitian eigenvalues. The proposed separate disproof cites the fixed TrureTuring result.",
+        "domains": "Group, Fintype and IsCyclic classify the input. Matrices and energies are real. Spectrum integrality uses integer witnesses.",
+        "evidence": {
+          "audit_sha256": "b52852d250b8409a995c691971e575b663fb11195b4a8565bf70a73328e29059",
+          "owner_pull_request": 1,
+          "proposal_sha256": "dc5696f88f558d5b5756327bf792225637e7ed393d3c5644de33c53bce318be4"
+        },
+        "nonvacuity": "The order-one cyclic group and groups from the four order families give actual inputs. Each graph and all ten conjuncts are defined on those inputs.",
+        "preparer": "site-publication-8bb10caaf8d5c9b5a9376a7471962750a8b38c3f",
+        "reviewer": "site-review-00iU8zcSRWZiLAu-WCwRwajllwV9aILdC7ODvM3s6sM",
+        "source_sha256": "6052ebfc1263da2a7b8f7cb379f54ea9c8698b8c62c6a3bcc0ee3f5d673cd5c9",
+        "target_digest": "3c62000c5d00ce97b4157eaeaa9abc160c10ef50b4e34f51e821e4c92427cef7"
+      },
       "source": {
         "authors": [
           "Shrabani Das",
@@ -36,7 +60,7 @@
         "revision": "8bb10caaf8d5c9b5a9376a7471962750a8b38c3f",
         "sha256": "6052ebfc1263da2a7b8f7cb379f54ea9c8698b8c62c6a3bcc0ee3f5d673cd5c9"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "3c62000c5d00ce97b4157eaeaa9abc160c10ef50b4e34f51e821e4c92427cef7"
     }
   }
